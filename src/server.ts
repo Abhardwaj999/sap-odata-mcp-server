@@ -67,6 +67,8 @@ export class SAPODataMCPServer {
             return await this.handlers.handleConnectionStatus();
           case "sap_disconnect":
             return await this.handlers.handleDisconnect();
+          case "sap_analyze_tr":
+            return await this.handlers.handleAnalyzeTR(args);
           default:
             throw new McpError(
               ErrorCode.MethodNotFound,

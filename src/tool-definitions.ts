@@ -169,4 +169,28 @@ export const toolDefinitions: Tool[] = [
       properties: {},
     },
   },
+  // --- TR Analysis ---
+  {
+    name: "sap_analyze_tr",
+    description:
+      "Analyze a SAP Transport Request (TR): discovers cross-dependencies, flags " +
+      "Config vs. Workbench object conflicts, identifies missing prerequisite TRs, " +
+      "and generates a sequenced import plan.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        trkorr: {
+          type: "string",
+          description: "Transport request number, e.g. D22K9A2TWO",
+        },
+        rfcService: {
+          type: "string",
+          description:
+            "OData service name that exposes RFC_READ_TABLE (default: RFC_READ_TABLE_SRV). " +
+            "Leave blank to use CTS_ORGANIZE_SRV auto-detection.",
+        },
+      },
+      required: ["trkorr"],
+    },
+  },
 ];

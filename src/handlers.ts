@@ -1,5 +1,6 @@
 import { SAPODataClient } from "./odata-clients";
 import { SAPODataConfigSchema, ODataServiceList } from "./types";
+import { TRAnalyzer, formatAnalysisReport } from "./tr-analyzer";
 
 export class SAPODataHandlers {
   private sapClient: SAPODataClient | null = null;
@@ -482,6 +483,33 @@ Try running the discovery tool to find the correct URL: npm run discover:service
           },
         ],
       };
+    }
+  }
+
+  async handleAnalyzeTR(args: any) {
+    this.ensureConnected();
+
+    if (!(await this.sapClient!.isConnected())) {
+      throw new Error("SAP OData connection lost. Please reconnect using sap_connect.");
+    }
+
+    const trkorr: string = (args.trkorr ?? "").trim().toUpperCase();
+    if (!trkorr) throw new Error("trkorr is required");
+
+    const rfcService: string = args.rfcService ?? "RFC_READ_TABLE_SRV";
+
+    try {
+      const analyzer = new TRAnalyzer(this.sapClient!, rfcService);
+      const result = await analyzer.analyze(trkorr);
+      const report = formatAnalysisReport(result);
+
+      return {
+        content: [{ type: "text", text: report }],
+        _rawData: result,
+      };
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : String(error);
+      throw new Error(`TR analysis failed for ${trkorr}: ${msg}`);
     }
   }
 
